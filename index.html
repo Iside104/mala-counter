@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#201f45">
+<meta name="description" content="Conta i tuoi mala verso l'obiettivo di 1000. I dati restano nel tuo browser.">
+<title>Mala Counter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --notte: #201f45;
+    --ombra: #2d2b5a;
+    --sandalo: #efe3cd;
+    --velo: #b4aecd;
+    --calendula: #f4b13d;
+    --ibisco: #e4587a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--notte);
+    color: var(--sandalo);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main {
+    max-width: 27rem;
+    margin: 0 auto;
+    padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(3rem + env(safe-area-inset-bottom));
+  }
+  h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; }
+  h1 { font-size: 1.25rem; text-align: center; color: var(--velo); }
+  h2 { font-size: 1.35rem; margin: 2.5rem 0 .75rem; }
+  button, input { font: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--sandalo); outline-offset: 3px; }
+
+  .anello { position: relative; margin: .75rem auto 0; max-width: 23rem; }
+  .anello svg { display: block; width: 100%; height: auto; }
+  .bead { fill: var(--ombra); stroke: #5b5793; stroke-width: 1; }
+  .bead.on { fill: var(--calendula); stroke: var(--calendula); }
+  .guru { fill: var(--ibisco); }
+  .filo { stroke: var(--ibisco); stroke-width: 2; fill: none; stroke-linecap: round; }
+  #tocca {
+    position: absolute; left: 13%; right: 13%; top: 16%; bottom: 10%;
+    border: 0; border-radius: 50%; background: transparent; color: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  #tocca:active { background: rgba(244, 177, 61, .1); }
+  #totale { font: 400 clamp(3.5rem, 20vw, 5.5rem)/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+  .di { color: var(--velo); }
+  #grano { margin-top: 1.1rem; color: var(--calendula); font-variant-numeric: tabular-nums; }
+  .aiuto { font-size: .85rem; color: var(--velo); }
+
+  .azioni { display: flex; gap: .75rem; margin-top: .75rem; }
+  .btn {
+    border: 1px solid #6a66a3; border-radius: 999px; background: transparent; color: var(--sandalo);
+    padding: .75rem 1.2rem; min-height: 3rem;
+  }
+  .btn.primo { flex: 1; background: var(--calendula); border-color: var(--calendula); color: var(--notte); font-weight: 600; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  #avviso { min-height: 1.5rem; margin: .6rem 0 0; text-align: center; font-size: .9rem; color: var(--calendula); }
+
+  .cammino { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .cammino i { height: 1.4rem; border-radius: 3px; background: var(--ombra); position: relative; overflow: hidden; }
+  .cammino i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--pieno, 0%); background: var(--ibisco); }
+  .nota { margin: .6rem 0 0; color: var(--velo); }
+  dl { margin: 1rem 0 0; }
+  dl div, li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--ombra); }
+  dt { color: var(--velo); }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  ul { list-style: none; margin: 0; padding: 0; }
+
+  details { border-bottom: 1px solid var(--ombra); padding: .8rem 0; }
+  summary { cursor: pointer; }
+  form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-top: .75rem; }
+  label { display: flex; flex-direction: column; font-size: .85rem; color: var(--velo); flex: 1; min-width: 8rem; }
+  input {
+    background: var(--ombra); color: var(--sandalo); border: 1px solid #6a66a3; border-radius: .5rem;
+    padding: .55rem .7rem; min-height: 2.9rem; width: 100%; color-scheme: dark;
+  }
+  .riga { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mala Counter</h1>
+
+  <div class="anello">
+    <svg id="anello" viewBox="0 0 400 440" aria-hidden="true"></svg>
+    <button id="tocca" type="button">
+      <span id="totale">0</span>
+      <span class="di">di 1000 mala</span>
+      <span id="grano">grano 0 di 108</span>
+      <span class="aiuto">tocca per contare</span>
+    </button>
+  </div>
+
+  <div class="azioni">
+    <button class="btn primo" id="intero" type="button">Aggiungi un mala intero</button>
+    <button class="btn" id="annulla" type="button" disabled>Annulla</button>
+  </div>
+  <p id="avviso" role="status"></p>
+
+  <h2>Il cammino verso 1000</h2>
+  <div class="cammino" id="cammino" role="img"></div>
+  <p class="nota" id="mancano"></p>
+  <dl>
+    <div><dt>Oggi</dt><dd id="oggi">0 mala</dd></div>
+    <div><dt>Media degli ultimi 30 giorni</dt><dd id="media">ancora nessuna</dd></div>
+    <div><dt>Traguardo a questo ritmo</dt><dd id="previsione">servono 7 giorni di pratica</dd></div>
+  </dl>
+
+  <h2>I tuoi giorni</h2>
+  <ul id="storico"></ul>
+
+  <h2>Correzioni e backup</h2>
+  <details>
+    <summary>Correggi un giorno</summary>
+    <form id="fGiorno">
+      <label>Giorno <input type="date" id="giorno" required></label>
+      <label>Mala fatti quel giorno <input type="number" id="quanti" min="0" max="1000" step="1" inputmode="numeric" required></label>
+      <button class="btn">Salva il giorno</button>
+    </form>
+  </details>
+  <details>
+    <summary>Mala fatti prima di usare l'app</summary>
+    <form id="fPrima">
+      <label>Numero di mala <input type="number" id="prima" min="0" max="100000" step="1" inputmode="numeric" required></label>
+      <button class="btn">Salva il numero</button>
+    </form>
+  </details>
+  <details>
+    <summary>Backup dei dati</summary>
+    <p class="nota">I dati stanno solo in questo browser. Se cancelli i dati di navigazione o cambi telefono li perdi: scarica un backup ogni tanto.</p>
+    <div class="riga">
+      <button class="btn" id="esporta" type="button">Scarica il backup</button>
+      <button class="btn" id="importa" type="button">Ripristina da un backup</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </details>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
